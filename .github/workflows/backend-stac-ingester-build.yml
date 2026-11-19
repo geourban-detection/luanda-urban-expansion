@@ -1,0 +1,19 @@
+name: Build STAC Ingester
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "backend/stac-ingester/**"
+      - "backend/stactools-hotosm/**"
+  workflow_dispatch:
+
+jobs:
+  image-build-and-push:
+    uses: hotosm/gh-workflows/.github/workflows/image_build.yml@4.1.0
+    with:
+      context: backend/
+      image_name: ghcr.io/${{ github.repository }}/stac-ingester
+      build_target: prod
+      dockerfile: stac-ingester/Dockerfile

@@ -1,0 +1,120 @@
+"""Write STAC items through pgstac database functions.
+
+The STAC transactions extension stays disabled, and workflow pods never receive
+database credentials.
+"""
+
+import logging
+from typing import Any
+
+import psycopg
+from litestar import status_codes as status
+from litestar.exceptions import HTTPException
+from psycopg.types.json import Jsonb
+from stac_pydantic import Item
+from stac_pydantic.extensions import validate_extensions
+
+from app.config import settings
+
+log = logging.getLogger(__name__)
+
+
+def validate_item(
+    item: dict[str, Any], expected_id: str, collection: str
+) -> dict[str, Any]:
+    """Validate and normalize a STAC item before writing it.
+
+    The item ID must match the authorized upload, and the server controls its
+    collection. Extension validation may be relaxed for remote schema failures.
+    """
+    item_id = item.get("id")
+    if not isinstance(item_id, str) or not item_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="item.id is missing"
+        )
+    if item_id != expected_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="item.id does not match the authorised upload",
+        )
+
+    # pgstac requires an explicit datetime; STAC 1.1 items that carry only
+    # start/end_datetime must send datetime: null.
+    props = item.setdefault("properties", {})
+    if "datetime" not in props and (
+        "start_datetime" in props or "end_datetime" in props
+    ):
+        props["datetime"] = None
+
+    # Use the collection from server configuration.
+    item["collection"] = collection
+    # Items with a collection also need collection and parent links.
+    collection_href = f"{settings.STAC_URL.rstrip('/')}/collections/{collection}"
+    links = item.setdefault("links", [])
+    have = {link.get("rel") for link in links if isinstance(link, dict)}
+    for rel in ("collection", "parent"):
+        if rel not in have:
+            links.append(
+                {"rel": rel, "href": collection_href, "type": "application/json"}
+            )
+
+    try:
+        Item.model_validate(item)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"invalid STAC item: {exc}",
+        ) from exc
+
+    # Only in strict mode: validation fetches each extension's schema over HTTP.
+    if item.get("stac_extensions") and settings.STAC_STRICT_EXTENSIONS:
+        try:
+            validate_extensions(item, reraise_exception=True)
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=f"STAC extension validation failed: {exc}",
+            ) from exc
+
+    return item
+
+
+async def upsert_item(item: dict[str, Any]) -> None:
+    """Insert or update a STAC item.
+
+    Idempotency makes workflow retries safe. The collection must already exist.
+    """
+    async with await psycopg.AsyncConnection.connect(settings.PGSTAC_DB_URL) as conn:
+        async with conn.cursor() as cur:
+            await cur.execute("SELECT pgstac.upsert_item(%s::jsonb);", (Jsonb(item),))
+
+
+async def find_item_by_checksum(checksum: str) -> str | None:
+    """Return an item whose archived original has identical bytes, if any.
+
+    Advisory only, so an unreachable catalogue degrades to "no match" rather
+    than breaking an upload that is otherwise fine. Compares the `original`
+    asset, not the COG, whose bytes depend on the converter version.
+    """
+    if not checksum:
+        return None
+    try:
+        async with await psycopg.AsyncConnection.connect(
+            settings.PGSTAC_DB_URL
+        ) as conn:
+            async with conn.cursor() as cur:
+                await cur.execute(
+                    """
+                    SELECT id FROM pgstac.items
+                    WHERE collection = %(collection)s
+                      AND content->'assets'->'original'->>'file:checksum'
+                          = %(checksum)s
+                    LIMIT 1;
+                    """,
+                    {"collection": settings.STAC_COLLECTION, "checksum": checksum},
+                )
+                row = await cur.fetchone()
+                return row[0] if row else None
+    except Exception as exc:  # noqa: BLE001
+        log.warning("pgstac checksum lookup failed (treating as no match): %s", exc)
+        return None

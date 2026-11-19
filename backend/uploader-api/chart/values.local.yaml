@@ -1,0 +1,78 @@
+# Local development overrides. Install with:
+#   helm upgrade --install uploader-api ./chart \
+#     --namespace oam --create-namespace \
+#     -f chart/values.local.yaml
+#
+# Then access it from localhost with:
+#   kubectl -n oam port-forward svc/uploader-api 8080:8080
+
+fullnameOverride: uploader-api
+
+image:
+  tag: latest
+  pullPolicy: IfNotPresent
+
+env:
+  # Override production mode because Helm merges this map with values.yaml.
+  ENVIRONMENT: development
+  AUTH_PROVIDER: disabled
+  S3_BUCKET: oam
+  # S3_ENDPOINT is derived from the bundled store below. The browser reaches it
+  # through a port-forward rather than an ingress, so these two are set by hand:
+  #   kubectl -n oam port-forward svc/uploader-api-rustfs-svc 9000:9000
+  S3_EXTERNAL_ENDPOINT: http://localhost:9000
+  PUBLIC_ASSET_BASE_URL: http://localhost:9000/oam
+  ARGO_NAMESPACE: oam
+  # This chart does not deploy pgstac. Point these settings at the local catalog
+  # database and put PGSTAC_DB_PASSWORD in the secret.
+  PGSTAC_DB_HOST: database
+  PGSTAC_DB_USER: oam
+  PGSTAC_DB_NAME: postgis
+  # RustFS is in-network here, which the production SSRF guard rejects.
+  FETCH_ALLOW_PRIVATE_HOSTS: "true"
+
+# Sensitive env for local (normally these live in existingSecret).
+# Create with:
+#   kubectl -n oam create secret generic oam-uploader-local \
+#     --from-literal=PGSTAC_DB_PASSWORD=password \
+#     --from-literal=COOKIE_SECRET=change-me-32-characters-long-xxx
+existingSecret:
+  name: oam-uploader-local
+
+# Have the chart create the S3 secret, rather than expecting a sealed one. This
+# covers the pipeline steps as well as the app - the WorkflowTemplate reads the
+# same secret and keys.
+s3Secret:
+  create: true
+  accessKeyId: oam
+  secretAccessKey: oam
+
+# In-cluster S3, so a local install needs no AWS account. The store reads its
+# credentials from the s3Secret above, so there is nothing else to set here.
+s3:
+  rustfs:
+    enabled: true
+    bucketInit:
+      # No ingress locally, so nothing can be derived; the browser talks to the
+      # port-forward and that is the origin the presigned PUT comes from.
+      corsAllowedOrigins:
+        - http://localhost:8080
+        - http://imagery.localhost:8080
+
+rustfs:
+  storageclass:
+    # Whatever the local cluster provides; Talos and k3s default to local-path.
+    name: local-path
+    dataStorageSize: 5Gi
+
+# In-cluster PostGIS. Recreated per run, so keep storage ephemeral rather than
+# leaving PVCs behind (the chart default is persistent).
+db:
+  enabled: true
+  auth:
+    username: oam
+    password: oam
+    database: oam_uploader
+  primary:
+    persistence:
+      enabled: false

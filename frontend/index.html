@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- wa-cloak: FOUCE backstop, hides page until all custom elements are defined (2s max) -->
+<html lang="en" class="hot-theme-light wa-theme-default wa-palette-hotosm wa-cloak">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/openaerialmap.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OpenAerialMap</title>
+
+    <!-- Header height token - read by the map container -->
+    <style>
+      :root {
+        --header-height: 56px;
+      }
+    </style>
+
+    <!-- Stops hanko-auth injecting hot.css@latest and Archivo over the theme. -->
+    <style id="hot-design-system"></style>
+    <style id="google-font-archivo"></style>
+
+    <!-- Runtime config must load before JS modules -->
+    <script src="/config.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

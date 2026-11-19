@@ -1,0 +1,127 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  width: 100%;
+  height: 100dvh;
+}
+
+/* Disambiguation popup. Popup contents are built in Map.tsx and
+ * injected via setDOMContent, so these globals are the only way to
+ * style them. */
+.oam-disambig-popup .maplibregl-popup-content {
+  padding: 0;
+  border-radius: var(--hot-border-radius-large, 8px);
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+.oam-disambig-popup .maplibregl-popup-close-button {
+  font-size: 18px;
+  padding: 4px 8px;
+  color: var(--hot-color-gray-600);
+  z-index: 1;
+}
+
+.oam-disambig-popup .maplibregl-popup-close-button:hover {
+  color: var(--hot-color-primary-700);
+  background: var(--hot-color-primary-50);
+}
+
+.oam-popup-header {
+  padding: 8px 12px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--hot-color-gray-600);
+  background: var(--hot-color-gray-50);
+  border-bottom: 1px solid var(--hot-color-gray-100);
+}
+
+.oam-popup-items {
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.oam-popup-item {
+  padding: 8px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--hot-color-gray-100);
+  transition: background 0.15s;
+}
+
+.oam-popup-item:last-child {
+  border-bottom: none;
+}
+
+.oam-popup-item:hover {
+  background: var(--hot-color-primary-50);
+}
+
+.oam-popup-item-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hot-color-gray-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 250px;
+}
+
+.oam-popup-item-meta {
+  font-size: 11px;
+  color: var(--hot-color-gray-500);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Shared header controls (locale + app switcher), mirrored in the uploader-api
+   layout so the two sites' headers look identical. */
+.oam-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+/* Web Awesome's form-control tokens size buttons for forms (~2.9em tall), which
+   overflows the size="s" header and collides with the tool menu. */
+.oam-locale wa-button[slot="trigger"],
+.oam-header-controls hotosm-tool-menu {
+  --wa-form-control-height: 2rem;
+  --wa-form-control-padding-inline: 0.375rem;
+}
+.oam-locale-menu {
+  display: flex;
+  flex-direction: column;
+  min-width: 6rem;
+  /* The popup doesn't inherit the trigger's size. */
+  font-size: var(--wa-font-size-s, 0.875rem);
+  font-weight: var(--wa-font-weight-body, 400);
+}
+.oam-locale-option {
+  height: auto;
+  padding: 0.25rem 0.5rem;
+  border: none;
+  background: none;
+  justify-content: flex-start;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.oam-locale-option:hover {
+  background: var(--wa-color-neutral-fill-quiet, #f0f0f0);
+}
+.oam-locale-option--active {
+  font-weight: 700;
+  color: var(--wa-color-brand-fill-loud, #d73f3f);
+}

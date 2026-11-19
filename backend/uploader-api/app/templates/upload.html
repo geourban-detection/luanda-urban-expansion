@@ -1,0 +1,231 @@
+{% extends "layout.html" %} {% block title %}Upload imagery - {{ app_name }}{% endblock %} {% block
+content %}
+<section class="oam-card">
+  <h1>Upload imagery</h1>
+
+  {% if auth_enabled and not logged_in %}
+  <wa-callout variant="info">
+    <span>Please log in to upload imagery.</span>
+  </wa-callout>
+  {% else %}
+  <form id="upload-form" class="oam-form" onsubmit="return false;">
+    <!-- Replaces the choice below when a prefill link already carries a source URL. -->
+    <div id="remote-source" hidden>
+      <wa-callout variant="neutral">
+        <strong>Imagery will be fetched for you</strong>
+        <p id="remote-source-detail"></p>
+      </wa-callout>
+    </div>
+
+    <!-- Both branches end in the same form; only the way the bytes arrive differs. -->
+    <fieldset id="source-choice" class="oam-source">
+      <legend>Where is the imagery?</legend>
+      <label class="oam-source__option">
+        <input type="radio" name="source_mode" value="file" checked />
+        <span>
+          <strong>Upload a file</strong>
+          <small>A GeoTIFF on this computer.</small>
+        </span>
+      </label>
+      <label class="oam-source__option">
+        <input type="radio" name="source_mode" value="url" />
+        <span>
+          <strong>Import from a link</strong>
+          <small>We download it for you, so you do not have to first.</small>
+        </span>
+      </label>
+    </fieldset>
+
+    <div id="file-picker" class="oam-source__panel">
+      <input type="file" id="file-input" accept=".tif,.tiff" />
+    </div>
+
+    <div id="url-picker" class="oam-source__panel" hidden>
+      <wa-input
+        id="source-url"
+        type="url"
+        label="Link to the orthophoto"
+        placeholder="https://..."
+        hint="A public direct download. ODM all.zip links are also supported."
+      ></wa-input>
+      <!-- Filled in as the user types, when we recognise the host. -->
+      <p id="source-url-note" class="oam-source__note" hidden></p>
+
+      <wa-details summary="Where do I find that link?">
+        <div class="oam-source__help">
+          <p>
+            Any host works if the link is reachable over public HTTPS and returns the
+            <code>.tif</code> itself. Preview pages, folders and unrelated archives are
+            refused; the ODM archive case is handled below.
+          </p>
+
+          <h4>NodeODM</h4>
+          <p>
+            <code>https://your-node/task/&lt;task-uuid&gt;/download/all.zip</code>,
+            plus <code>?token=&lt;token&gt;</code> if the node was started with one. The
+            node has to be reachable from the internet. We extract only
+            <code>odm_orthophoto/odm_orthophoto.tif</code> from the archive. An old
+            <code>orthophoto.tif</code> NodeODM link is upgraded automatically.
+          </p>
+
+          <h4>WebODM</h4>
+          <p>
+            Make the task public, then paste its <code>orthophoto.tif</code> or
+            <code>all.zip</code> download URL. Private API links still need a login token
+            that OpenAerialMap does not collect.
+          </p>
+
+          <h4>ScaleODM, S3 and other object storage</h4>
+          <p>
+            Paste the presigned or public URL as it is. S3, Google Cloud Storage, Azure
+            Blob, R2, B2 and MinIO all serve the file directly, so we change nothing.
+            Start the import while the signature is still valid.
+          </p>
+
+          <h4>OneDrive and SharePoint</h4>
+          <p>
+            Share the file itself, not its folder, and copy the link. Paste it as it
+            came: we switch it to a direct download.
+          </p>
+
+          <h4>Dropbox</h4>
+          <p>Same again - share the file, copy the link, paste it as it came.</p>
+
+          <h4>Google Drive</h4>
+          <p>
+            Set access to <em>Anyone with the link</em>, copy it, and paste it as it
+            came. Drive is the least reliable of these: it sometimes shows a "can't scan
+            this file" page for a large file, which we cannot click through. If the
+            import fails, download the file and upload it instead.
+          </p>
+
+          <h4>What will not work</h4>
+          <p>
+            Private WebODM downloads, MEGA, WeTransfer and iCloud Drive need a login, a
+            POST, or in-browser decryption before any bytes appear. Download the
+            orthophoto and upload it as a file instead.
+          </p>
+        </div>
+      </wa-details>
+    </div>
+
+    <h2 class="oam-form__heading">Describe the imagery</h2>
+    <wa-input name="title" label="Dataset title" required></wa-input>
+    <wa-select name="platform" label="Platform type" value="uav" required>
+      <wa-option value="uav">UAV / drone</wa-option>
+      <wa-option value="aircraft">Aircraft</wa-option>
+      <wa-option value="balloon">Balloon</wa-option>
+      <wa-option value="kite">Kite</wa-option>
+      <wa-option value="satellite">Satellite</wa-option>
+    </wa-select>
+    <wa-select name="license" label="License" value="CC-BY 4.0">
+      <wa-option value="CC-BY 4.0">CC-BY 4.0</wa-option>
+      <wa-option value="CC BY-NC 4.0">CC BY-NC 4.0</wa-option>
+      <wa-option value="CC BY-SA 4.0">CC BY-SA 4.0</wa-option>
+    </wa-select>
+    <wa-input
+      name="provider"
+      label="Provider / producer"
+      hint="Organisation or person that produced the imagery."
+    ></wa-input>
+    <!-- Required: only the uploader knows the true capture date, and
+         processed orthomosaics rarely carry a usable one in their tags. -->
+    <wa-input name="acquisition_start" type="date" label="Acquisition date" required></wa-input>
+
+    <wa-details summary="Extra details">
+      <wa-input
+        name="acquisition_end"
+        type="date"
+        label="Acquisition end"
+        hint="Leave blank for single-date imagery."
+      ></wa-input>
+      <wa-input
+        name="sensor"
+        label="Sensor"
+        hint="Camera or sensor model, e.g. DJI Zenmuse P1."
+      ></wa-input>
+      <wa-input
+        name="contact"
+        label="Contact"
+        hint="Email or name shown for imagery enquiries. Defaults to the provider."
+      ></wa-input>
+      <wa-select
+        name="product_type"
+        label="Data type override"
+        value=""
+        hint="We detect the data type automatically from the file's bands. Only set this if the automatic choice is wrong, e.g. an elevation model or a SAR scene."
+      >
+        <wa-option value="">Auto-detect (default)</wa-option>
+        <wa-option value="visual">Visual (RGB orthophoto)</wa-option>
+        <wa-option value="multispectral">Multispectral / >4 bands</wa-option>
+        <wa-option value="elevation">Elevation / DEM</wa-option>
+        <wa-option value="sar">SAR</wa-option>
+        <wa-option value="pseudocolor">Pseudocolour (paletted)</wa-option>
+      </wa-select>
+    </wa-details>
+
+    <!-- Hint slot, not the attribute: it needs a link, which a tooltip would hide. -->
+    <wa-checkbox id="anonymous" name="anonymous">
+      Upload anonymously
+      <div slot="hint">
+        If you select this, your account is not recorded against the imagery and no contact
+        details are published with it.
+        It is tracked under “Anonymous uploads” below instead of “Your uploads”, and only
+        by this browser. {% if support_url %}Ask through a
+        <a href="{{ support_url }}" target="_blank" rel="noreferrer">
+          tech request</a
+        >
+        if you need it altered{% endif %}.
+      </div>
+    </wa-checkbox>
+
+    <wa-button type="submit" variant="brand" id="submit-btn">Start upload</wa-button>
+
+    <div id="upload-another" hidden>
+      <wa-button type="button" variant="neutral" id="upload-another-btn">
+        Upload another
+      </wa-button>
+    </div>
+
+    <!-- From the prefill link. Hidden: a presigned URL should not reach a screenshot. -->
+    <input type="hidden" name="external_id" />
+    <input type="hidden" name="external_url" />
+    <input type="hidden" name="source_url" />
+  </form>
+
+  <div id="upload-progress" class="oam-progress" hidden>
+    <wa-progress-bar id="progress-bar" value="0"></wa-progress-bar>
+    <p id="progress-label"></p>
+  </div>
+  <div id="upload-error"></div>
+  <!-- Cloned into the error callout: the support URLs stay server-rendered. -->
+  <template id="support-line">{{ support_html() | safe }}</template>
+  {% endif %}
+</section>
+
+<!-- Anonymous tracking remains visible after session expiry. -->
+<section id="anon-uploads" class="oam-card" hidden>
+  <h2>Anonymous uploads</h2>
+  <p class="oam-muted">
+    Your anonymous uploads are shown temporarily here.
+    They are not visible to others and will be cleared with your
+    browser session. Save the reference if you need to check anything
+    with the team later.
+  </p>
+  <div id="anon-uploads-list"><wa-spinner></wa-spinner></div>
+</section>
+
+{% if not auth_enabled or logged_in %}
+<section class="oam-card">
+  <h2>Your uploads</h2>
+  <p class="oam-muted">
+    A published image is viewable straight away. The map and browser show it after the
+    global mosaic next rebuilds, which it does every 15 minutes.
+  </p>
+  <div id="uploads-list" hx-get="/uploads" hx-trigger="load, every 5s" hx-swap="innerHTML">
+    <wa-spinner></wa-spinner>
+  </div>
+</section>
+{% endif %} {% endblock %} {% block extra_body %}
+<script src="/static/js/uploader.js"></script>
+{% endblock %}

@@ -1,0 +1,100 @@
+OAM uploader-api deployed.
+
+{{- if .Values.ingress.enabled }}
+
+Access it at:
+  http{{ if .Values.ingress.tls.enabled }}s{{ end }}://{{ .Values.ingress.host }}
+{{- else }}
+
+The service is ClusterIP-only. Reach it via port-forward:
+  kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ include "chart.fullname" . }} {{ .Values.service.port }}:{{ .Values.service.port }}
+  # then open http://localhost:{{ .Values.service.port }}
+{{- end }}
+
+Checks:
+  kubectl --namespace {{ .Release.Namespace }} get pods -l app.kubernetes.io/instance={{ .Release.Name }}
+  # migrations run as an init-container before the app starts
+
+{{- if not .Values.db.enabled }}
+
+NOTE: db.enabled=false - an EXTERNAL Postgres is expected. Provide DB_HOST,
+DB_USER, DB_NAME via .Values.env and DB_PASSWORD via existingSecret. Set
+db.enabled=true for an in-cluster PostGIS instead.
+{{- end }}
+
+{{- if not .Values.existingSecret.name }}
+
+WARNING: existingSecret.name is empty. Create a secret with COOKIE_SECRET,
+PGSTAC_DB_PASSWORD (and DB_PASSWORD if the database is external) and set
+existingSecret.name to it. S3 credentials come from s3Secret, not this one.
+{{- end }}
+
+{{- if .Values.s3.rustfs.enabled }}
+
+Object storage: bundled in-cluster RustFS.
+  Internal endpoint: {{ include "chart.rustfsInternalEndpoint" . }}
+{{- $external := include "chart.rustfsExternalEndpoint" . }}
+{{- if $external }}
+  Public endpoint:   {{ $external }}
+{{- else }}
+
+  WARNING: s3.rustfs.ingress.enabled=false, so the store has no public address.
+  Presigned uploads and STAC asset URLs both need one. Enable that ingress, or
+  set env.S3_EXTERNAL_ENDPOINT and env.PUBLIC_ASSET_BASE_URL to however you
+  expose it (a port-forward, locally).
+{{- end }}
+{{- if .Values.s3.rustfs.bucketInit.enabled }}
+  The bucket-init job sets the bucket up on every sync - nothing to do per
+  environment.
+{{- else }}
+
+  WARNING: s3.rustfs.bucketInit.enabled=false. RustFS starts with no buckets, so
+  create {{ get (include "chart.envMap" . | fromYaml) "S3_BUCKET" }} yourself,
+  make its objects public-read, and set CORS exposing the ETag header.
+{{- end }}
+
+{{- $mapped := false }}
+{{- range $e := dig "extraEnv" (list) (.Values.rustfs | default dict) }}
+{{-   if eq (dig "name" "" $e) "RUSTFS_ACCESS_KEY" }}{{ $mapped = true }}{{ end }}
+{{- end }}
+{{- if $mapped }}
+  Credentials come from secret '{{ .Values.s3Secret.name }}', same as the app.
+{{- else }}
+
+  WARNING: rustfs.extraEnv maps no credentials, so
+  '{{ dig "secret" "existingSecret" "" (.Values.rustfs | default dict) }}' must
+  itself carry RUSTFS_ACCESS_KEY/RUSTFS_SECRET_KEY matching what
+  {{ .Values.s3Secret.name }} gives the app, or every S3 call 403s.
+{{- end }}
+
+  Imagery lives on the store's PVC. ArgoCD prunes it with everything else;
+  `helm uninstall` keeps it (helm.sh/resource-policy: keep), so delete it by
+  hand when you meant to throw the environment away.
+{{- else }}
+
+Bucket setup is not done by this chart (both settings are bucket-wide, and the
+imagery bucket is shared). Set them once per environment:
+  - CORS exposing the ETag header, or browser uploads fail on completion.
+  - A lifecycle rule aborting incomplete multipart uploads.
+  See "Production bucket setup" in the uploader-api README.
+  Or set s3.rustfs.enabled=true for a bundled store that does this itself.
+{{- end }}
+
+{{- if not .Values.workflowNetworkPolicy.enabled }}
+
+WARNING: workflowNetworkPolicy.enabled=false - pipeline pods may reach private
+addresses. Remote-source ingest (POST /api/v1/uploads with a source_url) fetches
+a URL a caller chose from inside the cluster. The fetch step checks the address
+before it connects and rechecks every redirect, so this policy is the backstop
+rather than the only control - but it is the half that still holds if that code
+is wrong. Turn it on in production:
+
+  workflowNetworkPolicy:
+    enabled: true
+    apiServerCIDRs: ["<kubernetes svc ClusterIP>/32", "<apiserver endpoint>/32"]
+
+  kubectl get svc kubernetes -n default -o jsonpath='{.spec.clusterIP}'
+  kubectl get endpoints kubernetes -n default
+  # the bundled store is allowed automatically; an external in-cluster one
+  # still needs allowing via additionalEgress
+{{- end }}

@@ -1,0 +1,355 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/hotosm/openaerialmap/uploader-api
+  pullPolicy: IfNotPresent
+  tag: ""
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# COOKIE_SECRET and the database passwords. S3 credentials live in `s3Secret`.
+existingSecret:
+  name: ""
+
+# S3 credentials for the app and the pipeline steps. Read by key, so a secret
+# with any key names works. pipeline/workflow-template.yaml repeats these three.
+s3Secret:
+  name: oam-s3-creds
+  accessKeyIdKey: S3_ACCESS_KEY
+  secretAccessKeyKey: S3_SECRET_KEY
+  # Create the secret from the literals below. Local installs only - real keys
+  # do not belong in git.
+  create: false
+  accessKeyId: ""
+  secretAccessKey: ""
+
+env:
+  LOG_LEVEL: INFO
+  # Production requires authentication and a real COOKIE_SECRET.
+  ENVIRONMENT: production
+  # Auth: disabled | hotosm | bundled | custom
+  AUTH_PROVIDER: hotosm
+  HANKO_API_URL: https://login.hotosm.org
+  LOGIN_URL: https://login.hotosm.org/app
+  # Leave S3_ENDPOINT empty to use AWS S3.
+  S3_ENDPOINT: ""
+  S3_EXTERNAL_ENDPOINT: ""
+  # Production asset links require a public S3 or CDN URL.
+  PUBLIC_ASSET_BASE_URL: ""
+  # Set to "public-read" for ACL-based public access.
+  S3_OBJECT_ACL: ""
+  S3_BUCKET: oam
+  S3_REGION: us-east-1
+  ARGO_NAMESPACE: oam
+  ARGO_WORKFLOW_TEMPLATE: geotiff-processing-template
+  # The API asks Argo about uploads whose final callback never arrived. Tune
+  # with RECONCILE_INTERVAL_SECONDS / RECONCILE_QUIET_MINUTES (which must stay
+  # under the template's ttlStrategy) or turn off with RECONCILE_ENABLED.
+  # Pipeline step image tag; pin an immutable git SHA for reproducible deploys.
+  PIPELINE_IMAGE_TAG: main
+  STAC_COLLECTION: openaerialmap
+  # Registration writes straight to pgstac; PGSTAC_DB_PASSWORD goes in the secret.
+  PGSTAC_DB_HOST: ""
+  PGSTAC_DB_PORT: "5432"
+  PGSTAC_DB_USER: ""
+  PGSTAC_DB_NAME: postgis
+
+# WF_CALLBACK_URL defaults to the in-cluster service DNS if left empty.
+callbackUrlOverride: ""
+
+serviceAccount:
+  create: true
+  name: ""
+  automount: true
+  annotations: {}
+
+rbac:
+  create: true
+
+# Disable this when Argo already provides the workflow service account and RBAC.
+workflowServiceAccount:
+  create: true
+  name: argo-odm
+
+service:
+  type: ClusterIP
+  port: 8080
+
+ingress:
+  enabled: false
+  className: nginx
+  # Required for ingress; without ingress, the domain defaults to localhost.
+  host: upload.imagery.hotosm.org
+  annotations:
+    # Uploads go directly to S3, so API request bodies remain small.
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+  tls:
+    enabled: false
+    # Defaults to "<host>-tls" when empty (works with cert-manager).
+    secretName: ""
+
+# Enable for an in-cluster uploader database instead of an external one.
+db:
+  enabled: false
+  image:
+    repository: postgis/postgis
+    tag: "18-3.6"
+    pullPolicy: IfNotPresent
+  auth:
+    username: oam
+    # Goes into a Secret this chart creates, not into pod env as a plain value.
+    password: oam
+    database: oam_uploader
+    # Name a secret holding the password and the chart uses it instead.
+    existingSecret: ""
+    passwordKey: password
+  command:
+    - -c
+    - max_connections=200
+  primary:
+    # The image runs as 999; matching it skips the entrypoint's gosu step.
+    podSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 999
+      runAsGroup: 999
+      fsGroup: 999
+      seccompProfile:
+        type: RuntimeDefault
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: ["ALL"]
+    # Postgres 18 puts PGDATA one level below this, so lost+found on a fresh
+    # PVC does not trip the "directory not empty" check.
+    dataMountPath: /var/lib/postgresql
+    resources:
+      requests: { cpu: 250m, memory: 256Mi }
+      limits: { cpu: "1", memory: 1Gi }
+    # On by default, or an upgrade would lose the database. Off for throwaway
+    # environments - see values.local.yaml.
+    persistence:
+      enabled: true
+      size: 10Gi
+      storageClassName: ""
+      # Adopt an existing claim, e.g. a restored snapshot. Empty means the
+      # chart manages "<release>-db-data", so upgrades keep their data.
+      existingClaim: ""
+
+# In-cluster S3, so the chart installs without an AWS account. Off - the default
+# - means external S3, as production uses.
+#
+# When on, env.S3_ENDPOINT, env.S3_EXTERNAL_ENDPOINT and
+# env.PUBLIC_ASSET_BASE_URL are derived from the store, so the app, the pipeline
+# and the seed job cannot disagree. Anything set explicitly in `env` wins.
+s3:
+  rustfs:
+    enabled: false
+
+    # Public hostname for the S3 API: the browser PUTs straight to it and STAC
+    # asset URLs point at it, so a service DNS name will not do. Ours, not the
+    # subchart's - that one backs onto the console port and speaks no S3.
+    ingress:
+      enabled: false
+      className: nginx
+      # Required when enabled.
+      host: ""
+      annotations:
+        # 0 disables the limit; imagery is PUT straight through here.
+        nginx.ingress.kubernetes.io/proxy-body-size: "0"
+      tls:
+        enabled: false
+        # Defaults to "<host>-tls" when empty (works with cert-manager).
+        secretName: ""
+
+    # RustFS starts with no buckets, so without this the first upload 404s. Runs
+    # after the store is up and before the seed job copies into it.
+    bucketInit:
+      enabled: true
+      # STAC asset URLs are fetched anonymously, by titiler and by browsers.
+      publicRead: true
+      # Origins allowed to send presigned PUTs. Defaults to the API's ingress
+      # host, which serves the upload form.
+      corsAllowedOrigins: []
+      backoffLimit: 4
+      ttlSecondsAfterFinished: 3600
+      resources:
+        requests: { cpu: 50m, memory: 128Mi }
+        limits: { cpu: 500m, memory: 256Mi }
+
+# Subchart values, rendered only when s3.rustfs.enabled=true. Upstream defaults
+# target a production erasure-coded cluster: distributed across 4 anti-affine
+# replicas on 256Mi volumes, plus an ingress on example.rustfs.com.
+#
+# Standalone matters most. Distributed puts the data on a StatefulSet
+# volumeClaimTemplate, whose PVCs are not in the rendered manifest set, so a
+# torn-down environment leaves its imagery behind. Standalone keeps a plain PVC
+# ArgoCD can prune, and pins replicas to 1 itself.
+rustfs:
+  mode:
+    standalone:
+      enabled: true
+    distributed:
+      enabled: false
+  secret:
+    # Stops the subchart generating a keypair of its own; credentials come from
+    # extraEnv below.
+    existingSecret: oam-s3-creds
+    rustfs:
+      access_key: ""
+      secret_key: ""
+  # The store takes the same credentials as the app, under its own env names.
+  # Repeated from s3Secret because Helm values cannot reference each other; the
+  # chart refuses to render if the two disagree.
+  extraEnv:
+    - name: RUSTFS_ACCESS_KEY
+      valueFrom:
+        secretKeyRef:
+          name: oam-s3-creds
+          key: S3_ACCESS_KEY
+    - name: RUSTFS_SECRET_KEY
+      valueFrom:
+        secretKeyRef:
+          name: oam-s3-creds
+          key: S3_SECRET_KEY
+  config:
+    rustfs:
+      # Empty logs to stdout and skips the separate logs PVC.
+      obs_log_directory: ""
+      obs_environment: production
+  storageclass:
+    # Must exist in the cluster. Sized for seed.maxGiB plus uploads - budget
+    # about twice what is uploaded, since each keeps its original and its COG,
+    # and tilepack-api writes into the same bucket.
+    name: ""
+    dataStorageSize: 20Gi
+  # Ours is under s3.rustfs.ingress above.
+  ingress:
+    enabled: false
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { cpu: "1", memory: 1Gi }
+
+# Optionally seed the catalogue from a public STAC API after installation.
+seed:
+  enabled: false
+  stacUrl: https://api.imagery.hotosm.org/stac
+  srcBucket: oin-hotosm-prod
+  srcAssetBaseUrl: https://oin-hotosm-prod.s3.us-east-1.amazonaws.com
+  collection: ""
+  # 0 creates the collection without copying imagery.
+  maxItems: 0
+  # A ceiling on copied bytes, not a target. Sized for the bundled store's
+  # volume - raise both together, or freely when seeding into real S3.
+  maxGiB: 10
+  # Skip items missing any of these assets.
+  requiredAssets: [visual]
+  # Threads copying objects. Each is bounded to two 16MiB parts in flight, so
+  # this is also what sets the job's peak memory: raise it and raise resources.
+  concurrency: 8
+  dryRun: false
+  reseed: false
+  backoffLimit: 2
+  # maxGiB of imagery pulled from public S3 and pushed into the store, which on
+  # a bundled RustFS is CPU-bound on a fraction of a core. An hour is not enough
+  # for the default 10GiB. Keep the Helm or ArgoCD timeout at least this high.
+  activeDeadlineSeconds: 7200
+  ttlSecondsAfterFinished: 3600
+  resources:
+    requests: { cpu: 250m, memory: 512Mi }
+    limits: { cpu: "1", memory: 1Gi }
+
+resources:
+  requests: { cpu: 100m, memory: 256Mi }
+  limits: { cpu: "1", memory: 512Mi }
+
+livenessProbe:
+  httpGet:
+    path: /__lbheartbeat__
+    port: http
+readinessProbe:
+  # DB-aware: every route that does anything needs the database.
+  httpGet:
+    path: /__heartbeat__
+    port: http
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
+  # targetMemoryUtilizationPercentage: 80
+
+podAnnotations: {}
+podLabels: {}
+# The app runs as non-root but needs write access to /tmp.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+securityContext:
+  allowPrivilegeEscalation: false
+  runAsNonRoot: true
+  capabilities:
+    drop: ["ALL"]
+initSecurityContext:
+  allowPrivilegeEscalation: false
+  runAsNonRoot: true
+  capabilities:
+    drop: ["ALL"]
+dbCheckSecurityContext:
+  allowPrivilegeEscalation: false
+  runAsNonRoot: true
+  capabilities:
+    drop: ["ALL"]
+
+# Stops pipeline pods reaching private addresses, so a hostile source URL cannot
+# probe the cluster. Recommended in production; an in-cluster object store has to
+# be allowed back in via `additionalEgress`.
+# WARNING: this does nothing at all unless your CNI enforces NetworkPolicy, and
+# it still applies and reports healthy where it does not. See the README, and
+# test it by watching a step fail to reach a private address.
+workflowNetworkPolicy:
+  enabled: false
+  # Required when enabled, or the Argo executor cannot reach the Kubernetes API
+  # and every step hangs. Both of these, as /32s (CNIs match one or the other):
+  #   kubectl get svc kubernetes -n default -o jsonpath='{.spec.clusterIP}'
+  #   kubectl get endpoints kubernetes -n default
+  apiServerCIDRs: []
+  # Argo sets this on every workflow pod, with the workflow name as the value.
+  podSelector:
+    matchExpressions:
+      - key: workflows.argoproj.io/workflow
+        operator: Exists
+  dnsNamespace: kube-system
+  blockedCIDRs:
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+    # Cloud instance metadata lives in here.
+    - 169.254.0.0/16
+    - 127.0.0.0/8
+    - 100.64.0.0/10
+  # Appended verbatim, e.g. an in-cluster object store.
+  additionalEgress: []
+
+# Only for clusters with no Argo controller; HOTOSM uses its cluster-wide one.
+argo:
+  enabled: false
+  singleNamespace: true
+  server:
+    enabled: false
+  controller:
+    parallelism: 5
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+volumes: []
+volumeMounts: []
+command: []
+args: []

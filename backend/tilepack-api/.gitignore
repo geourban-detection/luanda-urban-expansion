@@ -1,0 +1,10 @@
+# Packaged helm chart
+*.tgz
+
+# Output build
+main
+tilepack-api
+
+# Python
+**/**/*.pyc
+**/**/__pycache__
