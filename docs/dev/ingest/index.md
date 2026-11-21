@@ -2,9 +2,9 @@
 
 # Ingesting data
 
-Ingestion takes raster metadata from a source, converts it to OAM's STAC
+Ingestion takes raster metadata from a source, converts it to GeoExpansão Luanda's STAC
 format, then saves it to PgSTAC. The imagery and elevation files stay where
-they are: OAM stores metadata and links to them.
+they are: GeoExpansão Luanda stores metadata and links to them.
 
 ## How it works
 
@@ -12,21 +12,21 @@ Every source follows the same basic flow:
 
 1. Find new source records.
 2. For scheduled syncs, skip anything already in PgSTAC.
-3. Convert each source record to an OAM STAC Item.
-4. Validate it against the [OAM schema](./schema.md).
-5. Save it to PgSTAC, where the STAC API and OAM frontend can use it.
+3. Convert each source record to an GeoExpansão Luanda STAC Item.
+4. Validate it against the [GeoExpansão Luanda schema](./schema.md).
+5. Save it to PgSTAC, where the STAC API and GeoExpansão Luanda frontend can use it.
 
 The conversion code lives in
 [`backend/stactools-hotosm`](https://github.com/hotosm/openaerialmap/tree/main/backend/stactools-hotosm).
-This keeps the output consistent, whether an image came from the OAM uploader
+This keeps the output consistent, whether an image came from the GeoExpansão Luanda uploader
 or an external catalogue.
 
 ## Ingestion sources
 
 | Source                      | How it runs                                       | Schedule           |
 | --------------------------- | ------------------------------------------------- | ------------------ |
-| OAM uploader                | Argo workflow in `backend/uploader-api/pipeline`  | Once per upload    |
-| Legacy OAM API              | `stac-ingest-oam` CronJob                         | Every 30 minutes   |
+| GeoExpansão Luanda uploader                | Argo workflow in `backend/uploader-api/pipeline`  | Once per upload    |
+| Legacy GeoExpansão Luanda API              | `stac-ingest-oam` CronJob                         | Every 30 minutes   |
 | Maxar and Vantor            | One `stac-ingest-<provider>` CronJob per provider | Every 3 hours      |
 | Copernicus GLO-30 elevation | `stac-ingest-glo30` Job                           | Once when deployed |
 
@@ -78,7 +78,7 @@ first bad Item stops the run.
 ## Related guides
 
 - [Add a data provider](./new-provider.md)
-- [Understand the OAM schema](./schema.md)
+- [Understand the GeoExpansão Luanda schema](./schema.md)
 - [Backfill or update Items](./backfill.md)
 - [Ingest Copernicus GLO-30 elevation](./elevation.md)
 

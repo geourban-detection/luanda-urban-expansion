@@ -125,7 +125,7 @@ class Settings(BaseSettings):
         case_sensitive=True, env_file=".env", extra="allow"
     )
 
-    APP_NAME: str = "OAM Uploader"
+    APP_NAME: str = "GeoExpansão Luanda Uploader"
     OAM_UPLOAD_DOMAIN: str = "upload.imagery.hotosm.org"
     OAM_UPLOAD_DEV_PORT: str | None = None
     OAM_FRONTEND_URL: str = "https://imagery.hotosm.org"

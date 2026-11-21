@@ -2,7 +2,7 @@
 
 ## Context and Problem Statement
 
-The old OAM frontend is tightly coupled to the MongoDB API and has
+The old GeoExpansão Luanda frontend is tightly coupled to the MongoDB API and has
 years of patterns baked in that don't line up with STAC, PMTiles, or
 the current HOTOSM design system. Reworking it would cost about as
 much as starting fresh.
@@ -25,7 +25,7 @@ We want a frontend that:
   tried this. A save state of the repo using stac-map can
   [be found here](https://github.com/hotosm/openaerialmap/tree/save/stac-map-frontend).
   It's a solid STAC viewer, but user feedback said the
-  UI was too generic for OAM (1) not meeting feature parity with the old
+  UI was too generic for GeoExpansão Luanda (1) not meeting feature parity with the old
   frontend (2) it will look slightly different to all our other tools.
   The argument in favour was around contributing to an open source
   community & reducing our maintenance, but overall this was
@@ -79,5 +79,5 @@ for the org-wide React choice this follows.
   again rather than inherit.
 - ❌ Community: rolling our own means we don't get the benefit of, or
   contribute back to, the shared STAC / open-source viewer effort
-  (e.g. stac-map). We end up with something specific to OAM rather
+  (e.g. stac-map). We end up with something specific to GeoExpansão Luanda rather
   than something other STAC users can also use.

@@ -1,9 +1,9 @@
 <!-- markdownlint-disable MD013 MD046 -->
 
-# OAM STAC schema
+# GeoExpansão Luanda STAC schema
 
-STAC provides the common structure for imagery metadata. The OAM extension
-adds the small amount of metadata needed by OpenAerialMap.
+STAC provides the common structure for imagery metadata. The GeoExpansão Luanda extension
+adds the small amount of metadata needed by GeoExpansão Luanda.
 
 The current extension is:
 
@@ -24,11 +24,11 @@ The JSON schema requires these three properties:
 | `oam:platform_type` | `kite`, `balloon`, `uav`, `aircraft`, or `satellite`         |
 | `oam:producer_name` | Name of the person or organisation that produced the imagery |
 
-An Item also needs the following standard STAC fields to work properly in OAM:
+An Item also needs the following standard STAC fields to work properly in GeoExpansão Luanda:
 
-| Field                 | What OAM expects                                                                                                  |
+| Field                 | What GeoExpansão Luanda expects                                                                                                  |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `id`                  | Unique within the OAM Collection. Avoid `/`, as it breaks API Item URLs.                                          |
+| `id`                  | Unique within the GeoExpansão Luanda Collection. Avoid `/`, as it breaks API Item URLs.                                          |
 | `geometry`            | Image outline as GeoJSON in longitude/latitude (EPSG:4326).                                                       |
 | `bbox`                | Bounds in `[west, south, east, north]` order.                                                                     |
 | `properties.datetime` | Capture time. For a time range, use `start_datetime` and `end_datetime`, but keep `datetime` with a `null` value. |
@@ -37,7 +37,7 @@ An Item also needs the following standard STAC fields to work properly in OAM:
 | `providers`           | Put the producer first. Its `name` must match `oam:producer_name`.                                                |
 | `assets.visual`       | Public URL of the Cloud Optimized GeoTIFF (COG) used by the tile server and download link.                        |
 | `assets.thumbnail`    | Optional PNG or JPEG preview for the frontend card.                                                               |
-| `stac_extensions`     | Include the current OAM extension URL shown above.                                                                |
+| `stac_extensions`     | Include the current GeoExpansão Luanda extension URL shown above.                                                                |
 
 For providers, put contact details in `description` if they can be published.
 The first provider should normally have the `producer` and `licensor` roles.
@@ -99,7 +99,7 @@ The allowed values are:
 | ------------------- | ---------------------------------------------------------------- | -------- | ----- |
 | `hotosm\|<id>`      | HOT Login user                                                   | Yes      | Yes   |
 | `hotosm-org\|<id>`  | HOT Login organisation (not yet used), identified by group UUID. | No       | Yes   |
-| `oam-legacy\|<id>`  | Legacy OAM account, until someone claims it                      | Yes      | Yes   |
+| `oam-legacy\|<id>`  | Legacy GeoExpansão Luanda account, until someone claims it                      | Yes      | Yes   |
 | `custom\|anonymous` | Anonymous upload, with the account identity withheld.            | Yes      | No    |
 
 To share an Item between several people, make an organisation its owner. See
@@ -115,7 +115,7 @@ To share an Item between several people, make an organisation its owner. See
 | `assets.visual.proj:*`        | Native projection, raster size and transform.           |
 | `assets.original`             | Untouched source file.                                  |
 | `assets.metadata`             | Stable copy of the source metadata.                     |
-| `assets.tms` / `assets.wmts`  | Existing tile service, used by some older OAM Items.    |
+| `assets.tms` / `assets.wmts`  | Existing tile service, used by some older GeoExpansão Luanda Items.    |
 | `assets.*.alternate`          | Another URL for the same asset, usually an `s3://` URL. |
 | `links[rel=derived_from]`     | Original STAC Item from an external provider.           |
 | `links[rel=via]`              | Public information page for the imagery.                |

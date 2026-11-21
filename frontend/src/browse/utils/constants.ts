@@ -94,7 +94,7 @@ export const DEFAULT_ZOOM = 2;
 
 // Display names for collections; unknown ids fall back to the raw id.
 export const COLLECTION_LABELS: Record<string, string> = {
-  openaerialmap: "OpenAerialMap",
+  openaerialmap: "GeoExpansão Luanda",
   "vantor-opendata": "Vantor Open Data",
   "maxar-opendata": "Maxar Open Data",
   "noaa-emergency-response": "NOAA Emergency Response",

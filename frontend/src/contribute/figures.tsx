@@ -30,12 +30,12 @@ export function CommonsFigure() {
   return (
     <svg viewBox="0 0 860 288" role="img" aria-labelledby="fig1title fig1desc">
       <title id="fig1title">
-        Imagery stays with the provider; OpenAerialMap holds only the metadata
+        Imagery stays with the provider; GeoExpansão Luanda holds only the metadata
       </title>
       <desc id="fig1desc">
-        Three providers keep imagery in their own storage. Metadata flows to the OpenAerialMap
+        Three providers keep imagery in their own storage. Metadata flows to the GeoExpansão Luanda
         catalog, which is searched by mappers, responders, researchers and public agencies. The
-        imagery itself is served directly from provider storage, bypassing OpenAerialMap.
+        imagery itself is served directly from provider storage, bypassing GeoExpansão Luanda.
       </desc>
 
       {provider(16, "Provider A")}
@@ -67,7 +67,7 @@ export function CommonsFigure() {
         stroke="var(--fig-accent)"
       />
       <text x="344" y="126" className="fig-label">
-        OpenAerialMap catalog
+        GeoExpansão Luanda catalog
       </text>
       <text x="344" y="147" className="fig-sub">
         metadata only
@@ -205,7 +205,7 @@ export function RoutesFigure() {
       <text x="180" y="52" className="fig-tag">
         no
       </text>
-      {endpoint(38, "OAM uploader", "Nothing to set up")}
+      {endpoint(38, "GeoExpansão Luanda uploader", "Nothing to set up")}
 
       <path
         d="M 170 190 L 236 190"
@@ -228,7 +228,7 @@ export function RoutesFigure() {
       <text x="104" y="256" className="fig-tag">
         no
       </text>
-      {endpoint(278, "OAM generates the catalog", "Agree a metadata set, in development", true)}
+      {endpoint(278, "GeoExpansão Luanda generates the catalog", "Agree a metadata set, in development", true)}
 
       <path
         d="M 384 190 L 560 190"
@@ -252,7 +252,7 @@ export function RoutesFigure() {
       <text x="318" y="240" className="fig-tag">
         no
       </text>
-      {endpoint(222, "OAM maps the metadata", "One exchange to agree it")}
+      {endpoint(222, "GeoExpansão Luanda maps the metadata", "One exchange to agree it")}
 
       <defs>
         <marker
@@ -283,7 +283,7 @@ export function MappingFigure() {
     <svg viewBox="0 0 860 210" role="img" aria-labelledby="fig3title fig3desc">
       <title id="fig3title">What a field mapping looks like</title>
       <desc id="fig3desc">
-        Four example field renames from a provider catalog to the OpenAerialMap STAC extension:
+        Four example field renames from a provider catalog to the GeoExpansão Luanda STAC extension:
         acquired_on to properties.datetime, sensor_name to properties.instruments, resolution_metres
         to properties.gsd, and owner to properties.oam:producer_name.
       </desc>
@@ -292,7 +292,7 @@ export function MappingFigure() {
         YOUR FIELD
       </text>
       <text x="470" y="22" className="fig-tag">
-        OAM STAC FIELD
+        GEOEXPANSÃO LUANDA STAC FIELD
       </text>
       <line x1="4" y1="32" x2="856" y2="32" stroke="var(--fig-line)" />
 

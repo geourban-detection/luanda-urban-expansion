@@ -1,6 +1,6 @@
-# OAM Uploader API
+# GeoExpansão Luanda Uploader API
 
-Backend and server-rendered UI for uploading imagery to OpenAerialMap, hosted at
+Backend and server-rendered UI for uploading imagery to GeoExpansão Luanda, hosted at
 `upload.imagery.hotosm.org`.
 
 This started as a UC Berkeley "Code for Good" cohort coding challenge, and was
@@ -50,7 +50,7 @@ token that stops working once the job finishes.
 ## Local development
 
 The `compose.yaml` here is a self-contained stack (API, migrations, Postgres, and
-an S3 via rustfs), so you can test an upload end to end without the rest of OAM.
+an S3 via rustfs), so you can test an upload end to end without the rest of GeoExpansão Luanda.
 The repo-root `compose.yaml` extends these services and repoints them at the
 shared rustfs and stac-api.
 
@@ -271,7 +271,7 @@ installs agree on what a ready bucket looks like.
   `ResourceQuota`; each active workflow can hold a 300Gi volume.
 - **Workflow-pod hardening**: evaluate `readOnlyRootFilesystem` and a sandboxed
   runtime such as gVisor.
-- **Strict STAC validation**: publish an OAM extension schema for the `oam:*`
+- **Strict STAC validation**: publish a GeoExpansão Luanda-compatible STAC extension schema for the `oam:*`
   fields, then turn on `STAC_STRICT_EXTENSIONS`.
 - **Integration gate**: run the Talos/Argo/S3/pgstac e2e in CI. It's manual for
   now (`just test uploader-e2e`).

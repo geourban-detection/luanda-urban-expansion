@@ -1,6 +1,6 @@
 # uploader-api Helm chart
 
-Deploys the OpenAerialMap uploader API + htmx UI, plus the namespace-scoped RBAC
+Deploys the GeoExpansão Luanda uploader API + htmx UI, plus the namespace-scoped RBAC
 it needs to submit Argo Workflows. Install it **into the `oam` namespace**.
 
 An Argo Workflows **controller** must be able to see this namespace. Two

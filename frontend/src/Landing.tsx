@@ -16,7 +16,7 @@ const COMPONENTS = [
     title: "Interactive Browser",
     tag: "Explore",
     description:
-      "The map-first UI for browsing OAM's STAC catalog. Search by area, date, and provider, then preview and download imagery.",
+      "The map-first UI for browsing the GeoExpansão Luanda STAC catalog. Search by area, date, and provider, then preview and download imagery.",
     href: appUrl("/browse"),
     icon: "map",
     primary: true,
@@ -25,7 +25,7 @@ const COMPONENTS = [
     title: "Global TMS",
     tag: "Basemap",
     description:
-      "A single global tile service: a density heat-grid at zooms 0–13 shows where imagery is available, then real OAM imagery from zoom 14+. Drop into QGIS, Leaflet, or MapLibre.",
+      "A single global tile service: a density heat-grid at zooms 0–13 shows where imagery is available, then GeoExpansão Luanda imagery from zoom 14+. Drop into QGIS, Leaflet, or MapLibre.",
     href: "https://global.imagery.hotosm.org/",
     icon: "layer-group",
   },
@@ -65,7 +65,7 @@ const COMPONENTS = [
     title: "PMTiles Packager",
     tag: "Offline",
     description:
-      "Package OAM imagery into PMTiles or MBTiles archives for offline use in the field or in third-party tools.",
+      "Package GeoExpansão Luanda imagery into PMTiles or MBTiles archives for offline use in the field or in third-party tools.",
     href: `${PACKAGER_URL}/`,
     icon: "box-archive",
   },
@@ -74,7 +74,7 @@ const COMPONENTS = [
 const CASE_STUDIES = [
   {
     title: "Disaster response mapping",
-    body: "After earthquakes, floods, and hurricanes, responders use OAM to publish freshly captured drone and satellite imagery within hours - enabling volunteers to trace damaged infrastructure into OpenStreetMap.",
+    body: "After disasters, responders use GeoExpansão Luanda to monitor affected areas with multitemporal satellite imagery.",
   },
   {
     title: "Community-led drone mapping",
@@ -82,28 +82,28 @@ const CASE_STUDIES = [
   },
   {
     title: "Basemap for humanitarian tools",
-    body: "OAM's global TMS and STAC API feed basemaps into HOT Tasking Manager, Field-TM, and other humanitarian tools - replacing paid commercial imagery with open, community-contributed sources.",
+    body: "The GeoExpansão Luanda catalog and TMS feed geospatial tools used for urban planning, environmental monitoring, and community mapping.",
   },
 ];
 
 const RESOURCES = [
   {
     type: "Blog post",
-    title: "OpenAerialMap v2",
+    title: "GeoExpansão Luanda",
     description:
-      "Why we rebuilt OAM around STAC - and what it means for humanitarian mapping teams.",
+      "How GeoExpansão Luanda uses STAC for consistent geospatial data.",
     href: "https://www.hotosm.org/en/news/openaerialmap-v2-faster-better-imagery-access-for-humanitarian-mapping/",
   },
   {
     type: "Documentation",
     title: "Technical docs",
-    description: "Architecture, deployment, and integration guides for the OAM v2 stack.",
+    description: "Architecture, deployment, and integration guides for the GeoExpansão Luanda stack.",
     href: "https://docs.imagery.hotosm.org/",
   },
   {
     type: "Source",
     title: "GitHub repository",
-    description: "OAM is open source under the HOTOSM organization. Contributions welcome.",
+    description: "GeoExpansão Luanda is an open-source platform derived from OpenAerialMap. Contributions are welcome.",
     href: "https://github.com/hotosm/openaerialmap",
   },
 ];
@@ -180,7 +180,7 @@ export default function Landing() {
         <section className="landing-hero">
           <div className="landing-shell landing-hero-content">
             <p className="landing-eyebrow">The open collection of aerial imagery</p>
-            <h1 className="landing-title">OpenAerialMap</h1>
+            <h1 className="landing-title">GeoExpansão Luanda</h1>
             <p className="landing-subtitle">
               A catalog of openly licensed satellite and drone imagery, plus the tools to search,
               tile, and package it - built for humanitarian responders, community mappers, and
@@ -219,7 +219,7 @@ export default function Landing() {
             <wa-card class="landing-metric-card">
               <div className="landing-metric-inner">
                 <p className="landing-metric-value">{formatNumber(items)}</p>
-                <p className="landing-metric-label">OAM images</p>
+                <p className="landing-metric-label">Satellite images</p>
               </div>
             </wa-card>
             <wa-card class="landing-metric-card">
@@ -245,15 +245,16 @@ export default function Landing() {
 
         <section className="landing-shell landing-about">
           <div>
-            <h2 className="landing-section-title">What is OpenAerialMap?</h2>
+            <h2 className="landing-section-title">What is GeoExpansão Luanda?</h2>
             <p>
-              OpenAerialMap (OAM) is a set of tools for searching, sharing, and using openly
-              licensed satellite and unmanned aerial vehicle (UAV) imagery. Anyone can contribute
+              GeoExpansão Luanda is a platform for monitoring urban expansion through satellite
+              imagery and geospatial analysis. It monitors new construction, land-cover changes,
+              and potentially vulnerable areas.
               imagery, and anyone can use it - for disaster response, community mapping, research,
               or teaching.
             </p>
             <p>
-              OAM v2 rebuilt the platform on the{" "}
+              GeoExpansão Luanda is built on the{" "}
               <a href="https://stacspec.org/" target="_blank" rel="noopener noreferrer">
                 SpatioTemporal Asset Catalog (STAC)
               </a>{" "}
@@ -297,7 +298,7 @@ export default function Landing() {
         <section className="landing-shell landing-components">
           <h2 className="landing-section-title">Explore the platform</h2>
           <p className="landing-section-lead">
-            OAM is more than a single site - it's a stack of composable services. Pick the entry
+            GeoExpansão Luanda is a stack of composable geospatial services. Pick the entry
             point that matches your workflow.
           </p>
           <div className="landing-components-grid">
@@ -327,7 +328,7 @@ export default function Landing() {
         </section>
 
         <section className="landing-shell landing-cases">
-          <h2 className="landing-section-title">How OAM is used</h2>
+          <h2 className="landing-section-title">How GeoExpansão Luanda is used</h2>
           <div className="landing-cases-grid">
             {CASE_STUDIES.map((cs) => (
               <wa-card key={cs.title} class="landing-case-card">

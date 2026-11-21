@@ -2,7 +2,7 @@
 
 ## Context and Problem Statement
 
-Not every OAM client can consume PMTiles. QGIS, older web maps, and
+Not every GeoExpansão Luanda client can consume PMTiles. QGIS, older web maps, and
 various analysis tools only speak plain XYZ/TMS raster tiles. We still
 want them to answer two different user questions from a single TMS
 endpoint:

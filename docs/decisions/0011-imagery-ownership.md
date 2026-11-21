@@ -9,7 +9,7 @@ To support this, we need to know who owns each STAC Item. The browse frontend
 needs this to show "my imagery", and the uploader needs it to check who can
 make changes.
 
-We already record who uploaded an Item. Since OAM extension v0.3.0,
+We already record who uploaded an Item. Since GeoExpansão Luanda extension v0.3.0,
 `oam:uploader_id` stores an account id in the format `provider|id`:
 
 - `hotosm|<id>` for HOT Login accounts.
@@ -51,7 +51,7 @@ We need to decide:
 
 ## Decision Outcome
 
-We will add `oam:owner_id` to the STAC Item in OAM extension v0.4.0.
+We will add `oam:owner_id` to the STAC Item in GeoExpansão Luanda extension v0.4.0.
 `oam:uploader_id` will continue to record who uploaded it and will never change.
 
 ### Identifying owners

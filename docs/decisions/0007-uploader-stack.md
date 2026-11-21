@@ -2,7 +2,7 @@
 
 ## Context and Problem Statement
 
-The old OAM uploader ran for about ten years. That tells you two things: a small,
+The old GeoExpansão Luanda uploader ran for about ten years. That tells you two things: a small,
 focused upload tool does the job, and durability matters more than novelty.
 
 Image processing runs on

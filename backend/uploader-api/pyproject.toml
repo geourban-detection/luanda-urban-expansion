@@ -1,7 +1,7 @@
 [project]
-name = "oam-uploader-api"
+name = "geoexpansao-luanda-uploader-api"
 version = "0.1.0"
-description = "OpenAerialMap imagery uploader API + htmx UI (Litestar)."
+description = "GeoExpansão Luanda imagery uploader API + htmx UI (Litestar)."
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [

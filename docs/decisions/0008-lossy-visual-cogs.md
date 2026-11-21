@@ -7,7 +7,7 @@ file is retained as the unmodified `original`, while the COG is the serving
 copy.
 
 WEBP q90 is 10-20% smaller than JPEG q90, but several GDAL builds cannot
-read WEBP-in-TIFF, including QGIS on macOS (#342). Legacy OAM, Maxar, NOAA,
+read WEBP-in-TIFF, including QGIS on macOS (#342). Legacy GeoExpansão Luanda, Maxar, NOAA,
 and Vantor already use YCbCr JPEG (#337).
 
 ## Decision

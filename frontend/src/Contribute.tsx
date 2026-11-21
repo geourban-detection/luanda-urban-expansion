@@ -39,7 +39,7 @@ const ROUTES: Route[] = [
     who: "Drone pilots, local organizations, researchers",
     have: "Imagery files, nowhere to publish them",
     href: UPLOADER_URL,
-    route: "Upload to OAM",
+    route: "Upload to GeoExpansão Luanda",
     effort: "Nothing to set up",
   },
   {
@@ -53,14 +53,14 @@ const ROUTES: Route[] = [
     who: "Satellite operators, agencies, mapping programs",
     have: "A STAC catalog with its own field names",
     href: INTAKE_URL,
-    route: "OAM maps the metadata",
+    route: "GeoExpansão Luanda maps the metadata",
     effort: "One exchange to agree it",
   },
   {
     who: "Anyone already publishing to public cloud storage",
     have: "A bucket of COGs, no catalog",
     href: INTAKE_URL,
-    route: "OAM generates the catalog",
+    route: "GeoExpansão Luanda generates the catalog",
     effort: "Agree a metadata set",
     status: "In development",
   },
@@ -104,12 +104,11 @@ export default function Contribute() {
         <section className="contribute-hero">
           <div className="contribute-shell">
             <p className="contribute-eyebrow">Contribute imagery</p>
-            <h1 className="contribute-title">Add your imagery to OpenAerialMap</h1>
+            <h1 className="contribute-title">Add your imagery to GeoExpansão Luanda</h1>
             <p className="contribute-lede">
-              OpenAerialMap is an open service providing access to a commons of openly licensed
-              satellite and drone imagery. Providers host their own data and maintain their own
-              catalog, and OAM indexes it. Anyone can contribute, and anyone can use what is there,
-              for humanitarian response, community mapping and research.
+              GeoExpansão Luanda monitors urban expansion using satellite imagery and geospatial
+              analysis. Providers host their own data and maintain their own catalog. Anyone can
+              contribute imagery for monitoring new construction and land-cover changes.
             </p>
             <div className="contribute-actions">
               <div className="contribute-action">
@@ -147,8 +146,8 @@ export default function Contribute() {
               <CommonsFigure />
             </div>
             <figcaption>
-              Your imagery stays in your storage, under your license. OAM stores the metadata and
-              links to your files. Indexing uses none of your bandwidth and gives OAM no rights over
+              Your imagery stays in your storage, under your license. GeoExpansão Luanda stores the metadata and
+              links to your files. Indexing uses none of your bandwidth and gives GeoExpansão Luanda no rights over
               the imagery.
             </figcaption>
           </figure>
@@ -158,7 +157,7 @@ export default function Contribute() {
           <h2 className="contribute-h2">Which route applies to you</h2>
           <p className="contribute-lead">
             If you cannot host imagery yourself, upload it. If you already publish to public cloud
-            storage, OAM indexes it where it is.
+            storage, GeoExpansão Luanda indexes it where it is.
           </p>
 
           <figure className="contribute-figure">
@@ -200,7 +199,7 @@ export default function Contribute() {
         <section className="contribute-shell contribute-block">
           <h2 className="contribute-h2">Matching your metadata fields</h2>
           <p className="contribute-lead">
-            Catalogs use different names for the same things. OAM translates them when it reads your
+            Catalogs use different names for the same things. GeoExpansão Luanda translates them when it reads your
             catalog. Your own metadata stays as it is.
           </p>
           <figure className="contribute-figure">
@@ -211,7 +210,7 @@ export default function Contribute() {
           <p className="contribute-note">
             The required and optional fields are published in the{" "}
             <a href={DOCS_SCHEMA} target="_blank" rel="noopener noreferrer">
-              OAM STAC extension
+              GeoExpansão Luanda STAC extension
             </a>
             , and the ingestion process in the{" "}
             <a href={DOCS_NEW_PROVIDER} target="_blank" rel="noopener noreferrer">
@@ -224,7 +223,7 @@ export default function Contribute() {
         <section className="contribute-shell contribute-block">
           <h2 className="contribute-h2">Six checks</h2>
           <p className="contribute-lead">
-            What OAM looks at before indexing a catalog. If something is missing, say so in the
+            What GeoExpansão Luanda looks at before indexing a catalog. If something is missing, say so in the
             form.
           </p>
           <ul className="contribute-checks">

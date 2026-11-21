@@ -2,7 +2,7 @@
 
 ## Context and Problem Statement
 
-The old OAM was already composable in shape, not a monolith. It was
+The old GeoExpansão Luanda was already composable in shape, not a monolith. It was
 made up of:
 
 - A Node API backed by a hosted MongoDB.

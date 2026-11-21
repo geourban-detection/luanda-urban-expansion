@@ -1,1 +1,1 @@
-"""OpenAerialMap uploader API."""
+"""GeoExpansão Luanda uploader API."""

@@ -2,7 +2,7 @@
 
 # Elevation
 
-OAM indexes the Copernicus GLO-30 Digital Surface Model. The source Cloud
+GeoExpansão Luanda indexes the Copernicus GLO-30 Digital Surface Model. The source Cloud
 Optimized GeoTIFFs are not copied; PgSTAC only stores metadata and links to
 them.
 
@@ -13,7 +13,7 @@ reads Items from Earth Search, updates their asset URLs, then loads them into
 PgSTAC. It has its own ingestion path because GLO-30 is elevation data, not
 imagery.
 
-Earth Search uses `s3://copernicus-dem-30m/...` asset URLs. OAM changes the
+Earth Search uses `s3://copernicus-dem-30m/...` asset URLs. GeoExpansão Luanda changes the
 main URL to public HTTPS for the raster service and keeps the S3 URL as an
 alternate.
 

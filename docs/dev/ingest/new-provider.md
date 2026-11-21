@@ -3,7 +3,7 @@
 This guide covers external providers that publish a public STAC catalogue,
 such as Maxar or Vantor.
 
-OAM puts each provider into one Collection. The shared code in `opendata.py`
+GeoExpansão Luanda puts each provider into one Collection. The shared code in `opendata.py`
 handles most of the conversion. A provider only needs to describe its
 Collection and fix any source-specific metadata.
 
@@ -16,13 +16,13 @@ as the simplest working example.
 Before writing code, check that:
 
 - the root STAC Catalog or Collection is publicly readable;
-- each Item links to imagery that OAM can access;
-- the root document declares a licence accepted by OAM;
+- each Item links to imagery that GeoExpansão Luanda can access;
+- the root document declares a licence accepted by GeoExpansão Luanda;
 - the metadata contains, or lets us derive, the
-  [required OAM fields](./schema.md#minimum-fields-for-imagery).
+  [required GeoExpansão Luanda fields](./schema.md#minimum-fields-for-imagery).
 
 If the source is not STAC, it will need its own reader, similar to the legacy
-OAM API. The steps below assume the source is already STAC.
+GeoExpansão Luanda API. The steps below assume the source is already STAC.
 
 ## 2. Add the provider
 
@@ -56,7 +56,7 @@ The default implementation will:
 
 1. Walk the source catalogue and find its Items.
 2. Clone each Item and remove its old Collection links.
-3. Add the provider, `oam:` properties and OAM schema URL.
+3. Add the provider, `oam:` properties and GeoExpansão Luanda schema URL.
 4. Keep a `derived_from` link to the source Item.
 5. Add S3 links as alternate asset URLs where possible.
 6. Validate the result.
@@ -67,7 +67,7 @@ adds `dump-example`, `sync-example`, and `Example` as a `--catalog` choice.
 ## 3. Fix provider-specific metadata
 
 Most catalogues need a small `prepare_item` function. It receives the cloned
-OAM Item and the original source Item:
+GeoExpansão Luanda Item and the original source Item:
 
 ```python
 from pystac import Item
@@ -92,7 +92,7 @@ The shared code already does that.
 
 ### Item IDs
 
-IDs must be unique within the new OAM Collection and should not contain `/`.
+IDs must be unique within the new GeoExpansão Luanda Collection and should not contain `/`.
 This matters because source Collections are flattened into one Collection, but
 STAC only requires IDs to be unique inside their original Collection.
 
@@ -170,7 +170,7 @@ full source catalogue.
 
 ## 6. Deploy the sync
 
-After the OpenAerialMap change is merged, add
+After the GeoExpansão Luanda change is merged, add
 `apps/oam/sync-<provider>.yaml` to
 [`k8s-infra`](https://github.com/hotosm/k8s-infra/tree/main/apps/oam). Copy the
 Vantor CronJob and keep `--handle-exceptions IGNORE`, so one bad Item does not
@@ -182,6 +182,6 @@ Create the Collection before the first Item sync:
 hotosm sync-collection --catalog Example
 ```
 
-The `stac-ingester` image tracks OpenAerialMap's `main` branch. Wait for the
+The `stac-ingester` image tracks GeoExpansão Luanda's `main` branch. Wait for the
 new image before starting the CronJob, otherwise the provider command will not
 exist yet.

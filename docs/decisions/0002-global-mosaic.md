@@ -6,7 +6,7 @@ We need a way for the frontend (and any downstream client) to answer
 "where is imagery available worldwide?" without hitting the STAC API
 for every pan or zoom.
 
-- OAM has ~21k images spread globally, and this grows over time.
+- GeoExpansão Luanda has ~21k images spread globally, and this grows over time.
 - Rendering all footprints from a live API (+ S3 assets) on every
   viewport change would hammer the STAC database and feel sluggish.
 - Non-web clients (QGIS, scripts) also want a single, cheap-to-serve
@@ -22,7 +22,7 @@ The word "mosaic" is overloaded, so to be explicit:
 
 - A **raster mosaic** stitches the actual COG pixels together across
   many images into one seamless tiled image at every zoom level. This
-  is what the previous OAM stack tried to do server-side, and what
+  is what the previous GeoExpansão Luanda stack tried to do server-side, and what
   TiTiler still does on demand at high zoom (see MADR 0003).
 - A **vector coverage layer** ("vector mosaic") does not touch pixels
   at all. It carries per-image footprint polygons and metadata (title,

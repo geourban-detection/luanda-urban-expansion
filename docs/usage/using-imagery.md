@@ -1,6 +1,6 @@
-# Using OAM Imagery
+# Using GeoExpansão Luanda Imagery
 
-Three ways to pull OAM imagery into another application, depending on
+Three ways to pull GeoExpansão Luanda imagery into another application, depending on
 what you need.
 
 All endpoints below send `Access-Control-Allow-Origin: *`, including on

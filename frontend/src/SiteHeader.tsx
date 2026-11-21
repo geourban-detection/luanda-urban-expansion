@@ -67,8 +67,8 @@ export default function SiteHeader() {
 
       <hot-header
         ref={headerRef}
-        title="OpenAerialMap"
-        logo={`${import.meta.env.BASE_URL}openaerialmap.svg`}
+        title="GeoExpansão Luanda"
+        logo={`${import.meta.env.BASE_URL}geoexpansao-luanda.svg`}
         size="s"
         tabs-center-align
       >

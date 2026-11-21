@@ -395,11 +395,11 @@ function enterRemoteSourceMode(sourceUrl) {
   const detail = byId("remote-source-detail");
   // textContent, not innerHTML: this string comes from the query string.
   if (detail) {
-    detail.textContent = `OpenAerialMap will download the imagery from ${host} after you confirm. You do not need to upload a file.`;
+    detail.textContent = `GeoExpansão Luanda will download the imagery from ${host} after you confirm. You do not need to upload a file.`;
   }
   if (panel) panel.hidden = false;
   const submit = byId("submit-btn");
-  if (submit) submit.textContent = "Create OAM record";
+  if (submit) submit.textContent = "Create GeoExpansão Luanda record";
 }
 
 async function submitRemoteSource(form, sourceUrl) {

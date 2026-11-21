@@ -2,7 +2,7 @@
 
 ## Context and Problem Statement
 
-Users regularly want an offline copy of a specific OAM image's tiles -
+Users regularly want an offline copy of a specific GeoExpansão Luanda image's tiles -
 for field work, QGIS projects, mobile apps, or humanitarian response
 in low-connectivity areas. Historically this meant either:
 

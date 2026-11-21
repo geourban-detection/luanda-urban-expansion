@@ -1,8 +1,8 @@
-# OpenAerialMap STAC API
+# GeoExpansão Luanda STAC API
 
 This directory contains a customized version of the
 [STAC FastAPI PgSTAC](https://github.com/stac-utils/stac-fastapi-pgstac)
-for OpenAerialMap. The only customization so far is to disable the "transaction"
+for GeoExpansão Luanda. The only customization so far is to disable the "transaction"
 extension endpoints, but in the future this could enabled after adding in authorization
 logic to enable adding, updating, or deleting STAC records for certain users.
 

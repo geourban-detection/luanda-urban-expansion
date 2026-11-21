@@ -1,4 +1,4 @@
-"""OAM uploader API and HTMX UI."""
+"""GeoExpansão Luanda uploader API and HTMX UI."""
 
 import logging
 import re
@@ -155,7 +155,7 @@ def _root_router() -> Router:
 
         Browsers request this path even when templates declare another icon.
         """
-        return Redirect(path="/static/openaerialmap.svg")
+        return Redirect(path="/static/geoexpansao-luanda.svg")
 
     return Router(
         path="/",

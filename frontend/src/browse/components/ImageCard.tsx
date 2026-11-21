@@ -191,7 +191,7 @@ export default function ImageCard({ feature, onSelect, isSelected }: Props) {
   const handleOpenJosm = async (e: React.MouseEvent) => {
     e.stopPropagation();
     const url = tmsTemplate(p);
-    const title = `OAM - ${p.title || p.id}`;
+    const title = `GeoExpansão Luanda - ${p.title || p.id}`;
     const [left, bottom, right, top] = bbox(feature);
     const josm = "http://127.0.0.1:8111";
     const zoomUrl = `${josm}/zoom?left=${left}&right=${right}&top=${top}&bottom=${bottom}`;

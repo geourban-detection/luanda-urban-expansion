@@ -1,13 +1,13 @@
 # FAQ
 
-## What is OpenAerialMap?
+## What is GeoExpansão Luanda?
 
-OpenAerialMap (OAM) is an open service for finding, sharing, and using openly
+GeoExpansão Luanda (GeoExpansão Luanda) is an open service for finding, sharing, and using openly
 licensed satellite and drone imagery.
 
-## Can I use OAM imagery for free?
+## Can I use GeoExpansão Luanda imagery for free?
 
-OAM is free to access. Each image has its own license, so check that license for
+GeoExpansão Luanda is free to access. Each image has its own license, so check that license for
 any attribution or reuse requirements.
 
 ## Can I contribute imagery?
@@ -26,4 +26,4 @@ contribute code and documentation by following the
 [contribution guide](https://github.com/hotosm/openaerialmap/blob/main/CONTRIBUTING.md).
 
 For instructions on accessing imagery from other applications, see
-[Using OAM Imagery](../usage/using-imagery.md).
+[Using GeoExpansão Luanda Imagery](../usage/using-imagery.md).

@@ -9,7 +9,7 @@ For missing imagery, follow the steps below in order.
 
 ## 1. Confirm the Item is missing
 
-For legacy OAM imagery, the STAC Item ID is the legacy `_id`:
+For legacy GeoExpansão Luanda imagery, the STAC Item ID is the legacy `_id`:
 
 ```bash
 ID=6a90f57bf93a44f85f488422
@@ -131,7 +131,7 @@ inserts missing Items and replaces existing ones.
     assets survive because they were never dropped, and nothing re-reads the
     remote imagery, so it is also far faster.
 
-    This is why `oam:uploader_id` is absent from legacy Items synced before OAM
+    This is why `oam:uploader_id` is absent from legacy Items synced before GeoExpansão Luanda
     extension v0.3.0. Nothing is lost by waiting: `user._id` and `contact` stay
     available from `api.openaerialmap.org` for as long as it is up.
 

@@ -1,4 +1,4 @@
-## OpenAerialMap frontend
+## GeoExpansão Luanda frontend
 
 Vite + React. Two routes:
 

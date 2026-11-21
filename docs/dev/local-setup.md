@@ -1,6 +1,6 @@
 # Local Development Setup
 
-Run the full OAM stack locally with a single command using Docker Compose.
+Run the full GeoExpansão Luanda stack locally with a single command using Docker Compose.
 
 ## Prerequisites
 
