@@ -208,15 +208,16 @@ services:
     environment:
       # Seed the local catalog with `just test populate-prod`. Services without
       # local versions continue to use production.
-      - VITE_PMTILES_URL=${VITE_PMTILES_URL:-https://s3.amazonaws.com/oin-hotosm-prod/global-data.pmtiles}
-      - VITE_DENSITY_PMTILES_URL=${VITE_DENSITY_PMTILES_URL:-https://s3.amazonaws.com/oin-hotosm-prod/global-coverage.pmtiles}
-      - VITE_API_URL=${VITE_API_URL:-http://imagery.localhost:8080}
-      - VITE_STAC_TITILER_URL=${VITE_STAC_TITILER_URL:-http://imagery.localhost:8080/raster}
-      - VITE_STAC_URL=${VITE_STAC_URL:-http://imagery.localhost:8080/stac}
-      - VITE_STAC_BROWSER_URL=${VITE_STAC_BROWSER_URL:-https://api.imagery.hotosm.org/browser}
-      - VITE_UPLOADER_URL=${VITE_UPLOADER_URL:-http://upload.imagery.localhost:8080}
-      - VITE_PACKAGER_URL=${VITE_PACKAGER_URL:-https://packager.imagery.hotosm.org}
-      - VITE_ANNOUNCEMENT_URL=${VITE_ANNOUNCEMENT_URL:-https://d33erh71igmru9.cloudfront.net/oam.json}
+      - VITE_PMTILES_URL=https://s3.amazonaws.com/oin-hotosm-prod/global-data.pmtiles
+      - VITE_DENSITY_PMTILES_URL=https://s3.amazonaws.com/oin-hotosm-prod/global-coverage.pmtiles
+      - VITE_API_URL=http://imagery.localhost:8080
+      - VITE_STAC_TITILER_URL=http://imagery.localhost:8080/raster
+      - VITE_STAC_URL=http://imagery.localhost:8080/stac
+      - VITE_STAC_BROWSER_URL=https://api.imagery.hotosm.org/browser
+      - VITE_STAC_MAP_URL=https://api.imagery.hotosm.org/map
+      - VITE_UPLOADER_URL=http://upload.imagery.localhost:8080
+      - VITE_PACKAGER_URL=https://packager.imagery.hotosm.org
+      - VITE_ANNOUNCEMENT_URL=https://d33erh71igmru9.cloudfront.net/oam.json
       # Empty disables sign-in. Hanko only accepts allowlisted origins, see
       # frontend/README.md.
       - VITE_HANKO_URL=${VITE_HANKO_URL:-}
@@ -229,7 +230,7 @@ services:
     ports:
       - "3000:3000"
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:3000/ || exit 1"]
+      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:3000/').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))\""]
       interval: 5s
       timeout: 5s
       retries: 10
